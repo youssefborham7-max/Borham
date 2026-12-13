@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>البرهام</title>
+<meta name="apple-mobile-web-app-title" content="البرهام">
+<meta name="claude:search" content="تطبيق موبايل عربي لمدرس لإدارة الطلاب: الصف والمجموعة وأرقام التليفون والحضور والغياب والمصاريف الشهرية. Student attendance and fees tracker.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#4e1420">
+<style>
+:root{color-scheme:light;--bg:#eef3f4;--card:#fff;--ink:#14282f;--soft:#5b7077;--line:#cfdcdf;--sea:#0f5565;--on:#fff;--ochre:#d69a2d;--ok:#1f7a4a;--no:#b23b3b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1b20;--card:#152a31;--ink:#e8f0f1;--soft:#9db2b8;--line:#2b444d;--sea:#1b7285}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1b20;--card:#152a31;--ink:#e8f0f1;--soft:#9db2b8;--line:#2b444d;--sea:#1b7285}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;padding-bottom:90px}
+header{background:var(--sea) repeating-linear-gradient(0deg,transparent 0 23px,#ffffff1c 23px 24px);color:var(--on);padding:18px 16px;border-bottom:4px solid var(--ochre)}
+h1{margin:0;font-size:1.35rem}header p{margin:0;opacity:.85}
+main{max-width:600px;margin:auto;padding:12px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+input,select{width:100%}
+button{cursor:pointer;font-weight:600}
+.pri{background:var(--sea);color:var(--on);border-color:var(--sea)}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}.row>*{flex:1}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.st b{font-size:1.05rem}.st small{display:block;color:var(--soft);margin-bottom:6px}
+a{color:inherit}
+.sel-ok{background:var(--ok);color:#fff}.sel-no{background:var(--no);color:#fff}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0}nav .act{background:var(--sea);color:var(--on)}
+dialog{width:min(94vw,440px);border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:14px}
+dialog::backdrop{background:#0008}
+label{display:block;margin-bottom:8px;font-weight:600}
+#msg{color:var(--no);font-weight:600}
+#hi{position:fixed;inset:0;z-index:20;overflow:hidden;background:#0f5565;color:#fff;text-align:center;transition:opacity .5s,transform .5s}
+#hi.out{opacity:0;transform:translateY(-30px);pointer-events:none}
+#hi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;animation:zoom 8s ease-out both}
+#hi div{position:absolute;inset:auto 0 0;padding:90px 20px calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#08262ef2 45%)}
+#hi h2,#hi p,#hi button{animation:up .7s both}#hi h2{margin:0;font-size:1.7rem;animation-delay:.3s}#hi p{animation-delay:.6s}
+#hi button{animation-delay:.9s;background:#d69a2d;color:#14282f;border:0;padding:10px 48px}
+.go .st{animation:up .4s both}button:active{transform:scale(.95)}
+@keyframes zoom{from{transform:scale(1.15)}}@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="hi"><img src="me.jpg" alt="مستر يوسف برهام"><div><h2>أهلاً بيك مع مستر يوسف برهام</h2><p>التاريخ والجغرافيا</p><button id="start">ابدأ</button></div></section>
+<header><h1>طلاب مستر يوسف برهام</h1><p>التاريخ والجغرافيا</p></header>
+<main>
+<p id="msg">جاري تحميل البيانات…</p>
+<div class="row"><select id="fg"></select><select id="ft"><option value="">كل المجموعات</option><option>عامة</option><option>برايفت</option></select></div>
+<div class="row"><input id="q" placeholder="ابحث باسم الطالب"></div>
+<div class="row" id="dr"><input type="date" id="date"></div>
+<div class="row" id="mr"><input type="month" id="month"></div>
+<div class="row" id="gr"><input id="exn" placeholder="اسم الامتحان"><input id="max" type="number" min="1" placeholder="الدرجة النهائية"></div>
+<div class="row"><span id="sum"></span></div>
+<div class="row"><button class="pri" id="add" disabled>إضافة طالب</button></div>
+<div id="list"></div>
+<div class="row"><button id="exp">حفظ نسخة احتياطية</button></div>
+<label>استرجاع نسخة<input type="file" id="imp" accept=".json,application/json"></label>
+</main>
+<nav><button data-t="s" class="act">الطلاب</button><button data-t="a">الحضور</button><button data-t="p">المصاريف</button><button data-t="g">الدرجات</button></nav>
+<dialog id="dlg">
+<label>اسم الطالب<input id="name"></label>
+<label>الصف<select id="grade"></select></label>
+<label>المجموعة<select id="type"><option>عامة</option><option>برايفت</option></select></label>
+<label>رقم تليفون الطالب<input id="phone" type="tel" dir="ltr"></label>
+<label>رقم ولي الأمر<input id="parent" type="tel" dir="ltr"></label>
+<p id="err" style="color:var(--no)"></p>
+<div class="row"><button class="pri" id="save">حفظ الطالب</button><button id="close">إلغاء</button></div>
+<div class="row"><button id="del">حذف الطالب</button></div>
+</dialog>
+<script>
+const $=i=>document.getElementById(i);
+const grades=['الأول الإعدادي','الثاني الإعدادي','الثالث الإعدادي','الأول الثانوي','الثاني الثانوي','الثالث الثانوي'];
+const opt=(t,v=t)=>new Option(t,v);
+$('fg').add(opt('كل الصفوف',''));grades.forEach(g=>{$('fg').add(opt(g));$('grade').add(opt(g))});
+const d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString();
+$('date').value=d.slice(0,10);$('month').value=d.slice(0,7);
+let S={},tab='s',edit=null,col=null,ready=false,chain=Promise.resolve();
+const KEY='students';
+function fail(){$('msg').textContent='تعذر حفظ آخر تعديل. تأكد من الإنترنت وحاول مرة أخرى.'}
+function put(id,data){
+  if(data)S[id]=data;else delete S[id];
+  if(col){chain=chain.then(()=>data?col.doc(id).set(data):col.doc(id).delete()).then(()=>{$('msg').textContent=''},fail)}
+  else{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){fail()}}
+  render();
+}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function avg(s){const a=Object.values(s.ex||{});if(!a.length)return 'لا توجد درجات';return 'متوسط الدرجات: '+Math.round(100*a.reduce((t,x)=>t+x.score,0)/a.reduce((t,x)=>t+x.max,0))+'%'}
+function wa(s,text,label){
+  let n=(s.parent||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');
+  if(!n)return null;if(n.startsWith('0'))n='2'+n;
+  const a=el('a',label);a.href='https://wa.me/'+n+'?text='+encodeURIComponent(text);a.target='_blank';a.rel='noopener';a.style.cssText='display:block;margin-top:8px;color:var(--ok);font-weight:800';return a;
+}
+function report(s,m){
+  const att=Object.entries(s.att||{}).filter(([k])=>k.startsWith(m)).map(x=>x[1]);
+  const ex=Object.values(s.ex||{}).filter(x=>x.date.startsWith(m)).map(x=>x.n+': '+x.score+' من '+x.max);
+  return ['تقرير شهر '+m,'الطالب: '+s.name,'الحضور: '+att.filter(x=>x).length+'، الغياب: '+att.filter(x=>!x).length,'الدرجات:',...(ex.length?ex:['لا توجد امتحانات مسجلة']),'المصاريف: '+((s.pay||{})[m]?'تم دفع '+s.pay[m]+' جنيه':'لم تُسدد'),'مستر يوسف برهام'].join('\n');
+}
+function render(){
+  $('mr').dataset.x='';$('dr').hidden=tab!=='a'&&tab!=='g';$('gr').hidden=tab!=='g';$('mr').hidden=tab!=='p'&&tab!=='s';$('add').hidden=tab!=='s';
+  const day=$('date').value,m=$('month').value,L=$('list');L.textContent='';
+  const items=Object.entries(S).filter(([,s])=>(!$('fg').value||s.grade===$('fg').value)&&(!$('ft').value||s.type===$('ft').value)&&s.name.includes($('q').value.trim())).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ar'));
+  let yes=0,no=0,paid=0,total=0;
+  for(const [id,s] of items){
+    const c=el('div',null,'st');c.append(el('b',s.name),el('small',s.grade+'، مجموعة '+s.type));
+    if(tab==='s'){
+      for(const [t,n] of [['الطالب',s.phone],['ولي الأمر',s.parent]]){
+        if(!n)continue;const p=el('div',t+': '),a=el('a',n);a.href='tel:'+n.replace(/[^\d+]/g,'');a.dir='ltr';p.append(a);c.append(p)}
+      const all=Object.values(s.att||{});
+      c.append(el('small','حضر '+all.filter(x=>x).length+' وغاب '+all.filter(x=>!x).length));
+      const b=el('button','تعديل');b.onclick=()=>open(id);c.append(b);
+      const w=wa(s,report(s,m),'إرسال تقرير الشهر لولي الأمر');if(w)c.append(w);
+    }else if(tab==='a'){
+      const v=(s.att||{})[day],r=el('div',null,'row');if(v===1)yes++;if(v===0)no++;
+      for(const [t,val,k] of [['حاضر',1,'sel-ok'],['غائب',0,'sel-no']]){
+        const b=el('button',t,v===val?k:'');b.disabled=!day;
+        b.onclick=()=>{const att={...s.att};if(v===val)delete att[day];else att[day]=val;put(id,{...s,att})};r.append(b)}
+      c.append(r);
+      if(v===0){const w=wa(s,'السلام عليكم، نحيط حضرتك علماً بأن الطالب '+s.name+' غاب عن حصة يوم '+day+'.\nمستر يوسف برهام','إبلاغ ولي الأمر بالغياب');if(w)c.append(w)}
+    }else if(tab==='p'){
+      const v=(s.pay||{})[m]||'',i=el('input');i.type='number';i.min=0;i.inputMode='numeric';i.value=v;i.placeholder='المبلغ المدفوع بالجنيه';i.disabled=!m;
+      if(v){paid++;total+=+v}
+      i.onchange=()=>{const pay={...S[id].pay};if(+i.value>0)pay[m]=+i.value;else delete pay[m];S[id]={...S[id],pay};setTimeout(()=>put(id,S[id]),150)};
+      c.append(i,el('small',v?'تم الدفع':'لم يدفع'));
+      if(!v&&m){const w=wa(s,'السلام عليكم، برجاء العلم أن مصاريف شهر '+m+' للطالب '+s.name+' لم تُسدد بعد.\nمستر يوسف برهام','تذكير ولي الأمر بالمصاريف');if(w)c.append(w)}
+    }else{
+      const n=$('exn').value.trim(),max=+$('max').value,k=day+'|'+n,x=(s.ex||{})[k],i=el('input');
+      i.type='number';i.min=0;i.inputMode='decimal';i.step='any';i.value=x?x.score:'';
+      i.placeholder=n&&max>0&&day?'درجة الطالب':'اكتب اسم الامتحان والدرجة النهائية';i.disabled=!(n&&max>0&&day);
+      i.onchange=()=>{const ex={...S[id].ex},val=+i.value;if(i.value==='')delete ex[k];else if(val>=0&&val<=max)ex[k]={n,date:day,score:val,max};else{$('msg').textContent='الدرجة لازم تكون من 0 إلى '+max;i.value=x?x.score:'';return}
+        S[id]={...S[id],ex};setTimeout(()=>put(id,S[id]),150)};
+      c.append(i,el('small',avg(s)));
+    }
+    L.append(c);
+  }
+  if(!items.length&&ready)L.append(el('p',Object.keys(S).length?'لا يوجد طلاب بهذا الاختيار.':'لا يوجد طلاب بعد. ابدأ من «إضافة طالب».'));
+  $('sum').textContent=tab==='g'?'درجات الامتحان لعدد '+items.length+' طالب':tab==='s'?'عدد الطلاب: '+items.length:tab==='a'?'حاضر: '+yes+'، غائب: '+no:'دفع '+paid+' من '+items.length+'، الإجمالي: '+total+' جنيه';
+}
+function open(id){
+  edit=id;const s=S[id]||{};
+  for(const k of ['name','phone','parent'])$(k).value=s[k]||'';
+  $('grade').value=s.grade||$('fg').value||grades[0];$('type').value=s.type||$('ft').value||'عامة';
+  $('err').textContent='';$('del').textContent='حذف الطالب';$('del').hidden=!id;$('dlg').showModal();
+}
+$('add').onclick=()=>open(null);
+$('close').onclick=()=>$('dlg').close();
+$('save').onclick=()=>{
+  const name=$('name').value.trim();if(!name){$('err').textContent='اكتب اسم الطالب أولاً';return}
+  put(edit||'s'+Date.now().toString(36),{...S[edit],name,grade:$('grade').value,type:$('type').value,phone:$('phone').value.trim(),parent:$('parent').value.trim()});
+  $('dlg').close();
+};
+$('del').onclick=()=>{if($('del').textContent==='حذف الطالب'){$('del').textContent='اضغط مرة أخرى لتأكيد الحذف';return}put(edit,null);$('dlg').close()};
+for(const i of ['fg','ft','date','month'])$(i).onchange=render;
+$('q').oninput=render;$('exn').oninput=render;$('max').oninput=render;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('act',x===b));render()});
+function done(note){ready=true;$('add').disabled=false;$('msg').textContent=note||'';render()}
+function local(){try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}done('البيانات محفوظة على هذا الجهاز فقط.')}
+try{S=JSON.parse(localStorage.getItem(KEY))||{};done()}catch(e){$('msg').textContent='تعذر قراءة البيانات. لا تضف بيانات جديدة.'}
+$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='students-backup-'+$('date').value+'.json';a.click()};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Object.values(x).every(v=>v&&typeof v.name==='string'&&v.grade))throw 0;S={...S,...x};localStorage.setItem(KEY,JSON.stringify(S));$('msg').textContent='تم استرجاع النسخة.';render()}catch(_){$('msg').textContent='الملف ده مش نسخة احتياطية صالحة.'}e.target.value=''};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+render();
+function anim(){const L=$('list');L.classList.add('go');setTimeout(()=>L.classList.remove('go'),600)}
+$('start').onclick=()=>{$('hi').classList.add('out');anim();setTimeout(()=>$('hi').hidden=true,500)};
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',anim));
+</script>
+</body>
+</html>
